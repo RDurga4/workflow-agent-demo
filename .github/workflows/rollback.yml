@@ -1,0 +1,66 @@
+name: Rollback Service
+
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: "Service name"
+        required: true
+        type: string
+      environment:
+        description: "Environment to rollback: dev|qa|staging|prod"
+        required: true
+        type: string
+      rollback_to:
+        description: "Version to rollback to (e.g., 1.4.1)"
+        required: true
+        type: string
+      change_id:
+        description: "Change ticket ID (required by policy for prod)"
+        required: false
+        type: string
+      notes:
+        description: "Optional notes"
+        required: false
+        type: string
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print inputs
+        run: |
+          echo "service=${{ inputs.service }}"
+          echo "environment=${{ inputs.environment }}"
+          echo "rollback_to=${{ inputs.rollback_to }}"
+          echo "change_id=${{ inputs.change_id }}"
+          echo "notes=${{ inputs.notes }}"
+
+      - name: Validate environment
+        run: |
+          case "${{ inputs.environment }}" in
+            dev|qa|staging|prod) echo "Environment OK" ;;
+            *) echo "Invalid environment '${{ inputs.environment }}'"; exit 1 ;;
+          esac
+
+  rollback:
+    runs-on: ubuntu-latest
+    needs: [validate]
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Simulate rollback
+        run: |
+          echo "Rolling back '${{ inputs.service }}' in '${{ inputs.environment }}' to version '${{ inputs.rollback_to }}'..."
+          echo "ChangeId: '${{ inputs.change_id }}'"
+          sleep 2
+          echo "Rollback complete."
+
+  post_rollback_smoke_test:
+    runs-on: ubuntu-latest
+    needs: [rollback]
+    steps:
+      - name: Simulate post-rollback checks
+        run: |
+          echo "Running post-rollback checks for '${{ inputs.service }}' in '${{ inputs.environment }}'..."
+          sleep 2
+          echo "Post-rollback checks passed."

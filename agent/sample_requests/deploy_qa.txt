@@ -1,0 +1,7 @@
+Subject: Deploy orders-api to qa
+Service: orders-api
+Action: deploy
+Environment: qa
+Version: 1.4.2
+ChangeId: CHG-10422
+Notes: test deployment

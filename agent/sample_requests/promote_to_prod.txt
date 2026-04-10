@@ -1,0 +1,8 @@
+Subject: Promote orders-api from qa to prod
+Service: orders-api
+Action: promote
+FromEnv: qa
+ToEnv: prod
+Version: 1.4.2
+ChangeId: CHG-10488
+Notes: release promotion
